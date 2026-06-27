@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cédula de Empadronamiento</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#ececec;margin:0;padding:20px}
+.panel,.card{max-width:850px;margin:auto;background:#fff;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.panel{padding:20px;margin-bottom:20px}
+input,button{width:100%;padding:12px;margin:8px 0;border-radius:8px;font-size:16px}
+input{border:1px solid #ccc}
+button{background:#980028;color:#fff;border:none;cursor:pointer}
+.top{background:#980028;color:#fff;padding:30px;text-align:center}
+.badges{display:flex;justify-content:center;gap:15px;flex-wrap:wrap}
+.badge{background:#fff;color:#980028;padding:10px 20px;border-radius:20px;font-weight:bold}
+.content{padding:25px}
+.qr-box{display:flex;justify-content:center}
+#qrcode{min-height:260px}
+.footer{text-align:center;padding:20px;color:#666}
+</style>
+</head>
+<body>
+<div class="panel" id="editor">
+<h2>Editar datos</h2>
+<input id="inputId" placeholder="ID">
+<input id="inputTramite" placeholder="Trámite">
+<input id="inputComercio" placeholder="Comercio">
+<input id="inputQR" placeholder="Texto del QR (opcional)">
+<button onclick="generar()">Generar enlace</button>
+<button onclick="copiar()">Copiar enlace</button>
+<div id="resultado"></div>
+</div>
+
+<div class="card">
+<div class="top">
+<h1>Cédula de Empadronamiento</h1>
+<div class="badges">
+<div class="badge">ID: <span id="sid"></span></div>
+<div class="badge" style="color:green">PAGADO</div>
+</div>
+</div>
+<div class="content">
+<div class="qr-box"><div id="qrcode"></div></div>
+<h3>Trámite</h3><div id="stramite"></div>
+<h3>Comercio</h3><div id="scomercio"></div>
+<p style="margin-top:30px;background:#dff3e7;padding:15px;border-radius:10px">✅ Pago registrado correctamente.</p>
+</div>
+<div class="footer">Dirección de Finanzas e Innovación | Chignahuapan</div>
+</div>
+
+<script>
+const p=new URLSearchParams(location.search);
+const id=p.get('id')||'',tra=p.get('tramite')||'',com=p.get('comercio')||'',qr=p.get('qr')||'';
+document.getElementById('sid').textContent=id;
+document.getElementById('stramite').textContent=tra;
+document.getElementById('scomercio').textContent=com;
+let ultimo='';
+
+if(id){
+ document.getElementById('editor').style.display='none';
+ const texto=qr||location.href;
+ document.getElementById('qrcode').innerHTML='';
+ new QRCode(document.getElementById('qrcode'),{text:texto,width:250,height:250});
+}
+
+function generar(){
+ const id=document.getElementById('inputId').value.trim();
+ const t=document.getElementById('inputTramite').value.trim();
+ const c=document.getElementById('inputComercio').value.trim();
+ let q=document.getElementById('inputQR').value.trim();
+
+ ultimo=location.origin+location.pathname+
+ '?id='+encodeURIComponent(id)+
+ '&tramite='+encodeURIComponent(t)+
+ '&comercio='+encodeURIComponent(c);
+
+ if(q) ultimo+='&qr='+encodeURIComponent(q);
+
+ document.getElementById('resultado').innerHTML='<a target="_blank" href="'+ultimo+'">'+ultimo+'</a>';
+}
+async function copiar(){
+ if(!ultimo){alert('Primero genera el enlace');return;}
+ await navigator.clipboard.writeText(ultimo);
+ alert('Enlace copiado');
+}
+</script>
+</body>
+</html>
